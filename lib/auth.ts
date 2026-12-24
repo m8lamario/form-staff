@@ -3,8 +3,13 @@ const encoder = new TextEncoder();
 export const COOKIE_NAME = "leonessa_admin";
 const SESSION_DAYS = 7;
 
-function adminPassword(): string {
-  return process.env.ADMIN_PASSWORD ?? "leonessa-cup";
+function adminPassword(): string | null {
+  const value = process.env.ADMIN_PASSWORD?.trim() ?? "";
+  return value.length > 0 ? value : null;
+}
+
+export function isAdminPasswordConfigured(): boolean {
+  return adminPassword() !== null;
 }
 
 function toHex(buffer: ArrayBuffer): string {
@@ -14,9 +19,13 @@ function toHex(buffer: ArrayBuffer): string {
 }
 
 async function hmac(value: string): Promise<string> {
+  const password = adminPassword();
+  if (!password) {
+    throw new Error("ADMIN_PASSWORD non è configurata");
+  }
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(adminPassword()),
+    encoder.encode(password),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -45,6 +54,7 @@ export async function isValidSessionToken(
   token: string | undefined,
 ): Promise<boolean> {
   if (!token) return false;
+  if (!adminPassword()) return false;
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return false;
   const expiresAt = Number(payload);
@@ -54,8 +64,10 @@ export async function isValidSessionToken(
 }
 
 export function isValidAdminPassword(password: unknown): boolean {
+  const expected = adminPassword();
+  if (!expected) return false;
   if (typeof password !== "string" || password.length === 0) return false;
-  return timingSafeEqual(password, adminPassword());
+  return timingSafeEqual(password, expected);
 }
 
 export function sessionCookieOptions() {
