@@ -1,6 +1,7 @@
 import {
   COOKIE_NAME,
   createSessionToken,
+  isAdminPasswordConfigured,
   isValidAdminPassword,
   sessionCookieOptions,
 } from "@/lib/auth";
@@ -18,6 +19,13 @@ export async function POST(request: Request) {
     password = body.password;
   } catch {
     return NextResponse.json({ error: "Richiesta non valida" }, { status: 400 });
+  }
+
+  if (!isAdminPasswordConfigured()) {
+    return NextResponse.json(
+      { error: "Accesso admin non configurato: manca ADMIN_PASSWORD." },
+      { status: 503 },
+    );
   }
 
   if (!isValidAdminPassword(password)) {

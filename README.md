@@ -25,7 +25,15 @@ Apri [http://localhost:3000](http://localhost:3000) per il form pubblico.
 - `/admin` totale risposte, elenco candidature e grafici sui ruoli
 - `/admin/login` accesso admin
 
-Password admin di default: `leonessa-cup` (modifica `ADMIN_PASSWORD` nel file `.env`).
+## Accesso admin
+
+La password del pannello `/admin` si configura **solo** con la variabile d'ambiente `ADMIN_PASSWORD`. Non esiste una password di default nel codice.
+
+1. Copia `.env.example` in `.env` e imposta `ADMIN_PASSWORD` con un valore forte e unico.
+2. In produzione (Vercel) imposta `ADMIN_PASSWORD` nelle Environment Variables del progetto, per Production e Preview.
+3. Non committare `.env` e non riusare password di esempio, di sviluppo o già pubblicate in repository.
+
+**Sicurezza:** in produzione usa sempre una password admin forte. Se `ADMIN_PASSWORD` manca o è vuota, il login admin viene rifiutato e le sessioni esistenti non sono valide.
 
 Su desktop il form usa l'immagine verticale `public/hero.png`: sostituiscila con il file definitivo mantenendo lo stesso nome.
 
